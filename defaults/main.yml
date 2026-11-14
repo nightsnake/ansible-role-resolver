@@ -4,6 +4,7 @@ unbound_conf_path: "/etc/unbound/unbound.conf"
 unbound_enable_service: true
 unbound_service_name: "unbound"
 unbound_apparmor_path: /etc/apparmor.d/local/usr.sbin.unbound
+unbound_root_hints_file: http://www.internic.net/domain/named.root
 ### Server ###
 
 unbound_verbosity: 1
@@ -74,7 +75,7 @@ nm_dns_enable: "no"
 nm_dns_set: yes
 
 ### DoT
-unbound_dot_server: no
+unbound_dot_server: false
 unbound_dot_port: 853
 unbound_dot_tls_cert: ""
 unbound_dot_tls_key: ""
