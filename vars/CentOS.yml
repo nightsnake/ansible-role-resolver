@@ -5,4 +5,7 @@ unbound_packages:
 
 unbound_reloaded_state: "restarted"
 
+unbound_include_directory: "{{ unbound_directory }}/conf.d"
+unbound_root_hints_dir: "{{ unbound_directory }}"
+unbound_chroot: ""
 # vim: set ts=2 sw=2:

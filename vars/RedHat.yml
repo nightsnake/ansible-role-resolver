@@ -6,4 +6,6 @@ unbound_packages:
 unbound_trust_anchor_file: "trusted-key.key"
 unbound_reloaded_state: "reloaded"
 
+unbound_include_directory: /etc/unbound/conf.d
+unbound_root_hints_dir: "{{ unbound_directory }}"
 # vim: set ts=2 sw=2:

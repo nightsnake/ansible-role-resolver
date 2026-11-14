@@ -5,11 +5,8 @@ server:
     username: "{{ unbound_username }}"
     directory: "{{ unbound_directory }}"
 
-    include: /etc/unbound/unbound.conf.d/*.conf
+    chroot: ""
 
-{% if unbound_chroot is defined %}
-    chroot: {{ unbound_chroot }}
-{% endif %}
 {% if unbound_pidfile is defined %}
     pidfile: {{ unbound_pidfile }}
 {% endif %}
@@ -303,7 +300,7 @@ outgoing-interface: {{ interface }}
 {% endif %}
 
 {% if unbound_root_hints is defined %}
-    root-hints: {{ unbound_root_hints }}
+    root-hints: {{ unbound_root_hints_dir }}/{{ unbound_root_hints }}
 {% endif %}
 
 {% for private_addr in unbound_private_addresses %}
@@ -464,3 +461,5 @@ cachedb:
     redis-timeout: {{ unbound_cachedb_redis_timeout }}
     {% endif %}
 {% endif %}
+
+include: "{{ unbound_include_directory }}/*.conf"

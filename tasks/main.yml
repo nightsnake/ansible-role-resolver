@@ -12,7 +12,7 @@
 - name: Download root.hints file
   get_url:
     url: "{{ unbound_root_hints_file }}"
-    dest: /var/lib/unbound
+    dest: "{{ unbound_root_hints_dir }}"
   notify: restart unbound
 
 - include_tasks: log.yml
@@ -50,8 +50,8 @@
   ignore_errors: true
 
 - name: Remove all local resolvers
-  apt:
-    pkg: "{{ resolv_pkg_to_remove }}"
+  package:
+    name: "{{ resolv_pkg_to_remove }}"
     state: absent
 
 - name: "Configure resolv.conf"
