@@ -1,0 +1,25 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: true
+  tasks:
+    - name: Gather service facts
+      ansible.builtin.service_facts:
+
+    - name: Read /etc/resolv.conf
+      ansible.builtin.slurp:
+        src: /etc/resolv.conf
+      register: _resolv
+
+    - name: Assert no local resolver service is running
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.services['unbound.service'] is not defined
+          - ansible_facts.services['systemd-resolved.service'].state != 'running'
+
+    - name: Assert resolv.conf contains the configured nameservers
+      ansible.builtin.assert:
+        that:
+          - "'nameserver 1.1.1.1' in (_resolv.content | b64decode)"
+          - "'nameserver 8.8.8.8' in (_resolv.content | b64decode)"

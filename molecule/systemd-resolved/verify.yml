@@ -1,0 +1,23 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: true
+  tasks:
+    - name: Gather service facts
+      ansible.builtin.service_facts:
+
+    - name: Read /etc/resolv.conf
+      ansible.builtin.slurp:
+        src: /etc/resolv.conf
+      register: _resolv
+
+    - name: Assert systemd-resolved service is running
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.services['systemd-resolved.service'].state == 'running'
+
+    - name: Assert resolv.conf points at systemd-resolved
+      ansible.builtin.assert:
+        that:
+          - "'nameserver 127.0.0.53' in (_resolv.content | b64decode)"
