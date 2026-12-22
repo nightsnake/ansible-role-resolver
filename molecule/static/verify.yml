@@ -15,8 +15,8 @@
     - name: Assert no local resolver service is running
       ansible.builtin.assert:
         that:
-          - ansible_facts.services['unbound.service'] is not defined
-          - ansible_facts.services['systemd-resolved.service'].state != 'running'
+          - "'unbound.service' not in ansible_facts.services"
+          - "'systemd-resolved.service' not in ansible_facts.services or ansible_facts.services['systemd-resolved.service'].state != 'running'"
 
     - name: Assert resolv.conf contains the configured nameservers
       ansible.builtin.assert:

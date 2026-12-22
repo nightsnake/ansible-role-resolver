@@ -36,3 +36,6 @@
     owner: root
     group: root
     mode: "0644"
+    # Docker bind-mounts /etc/resolv.conf, so an atomic rename fails with
+    # EBUSY there; unsafe (in-place) writes are needed in that case only.
+    unsafe_writes: "{{ resolver_unsafe_writes | default(false) | bool }}"

@@ -33,6 +33,12 @@ resolver_conflicting_packages:
   - openresolv
   - resolvconf
 
+# Write /etc/resolv.conf in-place (non-atomic) instead of via atomic rename.
+# Needed when /etc/resolv.conf is a bind-mounted file (e.g. inside Docker),
+# where an atomic rename fails with "Device or resource busy". Leave false on
+# real hosts.
+resolver_unsafe_writes: false
+
 # =============================================================================
 # Unbound - general
 # =============================================================================

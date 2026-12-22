@@ -35,6 +35,14 @@ provisioner:
   env:
     ANSIBLE_ROLES_PATH: ${MOLECULE_PROJECT_DIRECTORY}/..
   inventory:
+    group_vars:
+      all:
+        # The docker driver already execs as root; make that explicit so
+        # `become: true` is a no-op instead of invoking sudo (which is broken
+        # in some of these images).
+        ansible_user: root
+        # Docker bind-mounts /etc/resolv.conf; in-place writes are required.
+        resolver_unsafe_writes: true
     host_vars:
       instance-debian12:
         resolver_mode: static
