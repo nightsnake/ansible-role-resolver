@@ -1,12 +1,18 @@
 ---
-
-- name: restart unbound
-  become: true
-  service:
+- name: Restart unbound
+  ansible.builtin.service:
     name: "{{ unbound_service_name }}"
     state: "{{ unbound_reloaded_state }}"
 
-- name: restart apparmor
-  become: true
-  command: apparmor_parser -r /etc/apparmor.d/usr.sbin.unbound
-# vim: set ts=2 sw=2:
+- name: Restart AppArmor
+  ansible.builtin.command: apparmor_parser -r /etc/apparmor.d/usr.sbin.unbound
+  changed_when: false
+  when:
+    - unbound_apparmor_available | default(false) | bool
+    - not (_resolver_is_container | default(false) | bool)
+
+- name: Restart NetworkManager
+  ansible.builtin.service:
+    name: NetworkManager
+    state: restarted
+  when: "'NetworkManager.service' in ansible_facts.services"

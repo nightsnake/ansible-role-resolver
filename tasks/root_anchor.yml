@@ -1,24 +1,23 @@
 ---
-
-- name: Touch the auto trust anchor file
-  file:
+- name: Create auto trust anchor file
+  ansible.builtin.file:
     path: "{{ unbound_auto_trust_anchor_file }}"
-    state: file
-    mode: "u=rw,g=r,o=r"
-    owner: unbound
-    group: unbound
+    state: touch
+    owner: "{{ unbound_username }}"
+    group: "{{ unbound_username }}"
+    mode: "0644"
 
 - name: Update root anchor
-  command: unbound-anchor -a "{{ unbound_auto_trust_anchor_file }}"
-  register: unbound_anchor_rc
-  changed_when: unbound_anchor_rc.rc == 1
-  failed_when: unbound_anchor_rc.rc > 1
+  ansible.builtin.command: unbound-anchor -a "{{ unbound_auto_trust_anchor_file }}"
+  register: _unbound_anchor_rc
+  changed_when: _unbound_anchor_rc.rc == 1
+  failed_when: _unbound_anchor_rc.rc > 1
 
-- name: "Configure trust anchor"
-  template:
-    src: "root-auto-trust-anchor-file.conf.j2"
-    dest: "/etc/unbound/unbound.conf.d/root-auto-trust-anchor-file.conf"
+- name: Configure trust anchor
+  ansible.builtin.template:
+    src: root-auto-trust-anchor-file.conf.j2
+    dest: "{{ unbound_include_directory }}/root-auto-trust-anchor-file.conf"
+    owner: root
+    group: root
     mode: "0644"
-  become: True
-    
-# vim: set ts=2 sw=2:
+  notify: Restart unbound

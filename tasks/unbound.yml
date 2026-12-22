@@ -1,0 +1,78 @@
+---
+- name: Install Unbound
+  ansible.builtin.package:
+    name: "{{ unbound_packages }}"
+    state: present
+
+- name: Ensure unbound include directory exists
+  ansible.builtin.file:
+    path: "{{ unbound_include_directory }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Download root hints file
+  ansible.builtin.get_url:
+    url: "{{ unbound_root_hints_file }}"
+    dest: "{{ unbound_root_hints_dir }}/named.root"
+    mode: "0644"
+  notify: Restart unbound
+  when: unbound_root_hints | default(false) | bool
+
+- name: Include logging configuration
+  ansible.builtin.include_tasks: log.yml
+  when: unbound_logfile is defined
+
+- name: Configure unbound.conf
+  ansible.builtin.template:
+    src: unbound.conf.j2
+    dest: "{{ unbound_conf_path }}"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart unbound
+
+- name: Check for unbound server key
+  ansible.builtin.stat:
+    path: "{{ unbound_directory }}/unbound_server.key"
+  register: _unbound_server_key
+  when: unbound_control_enable == 'yes'
+
+- name: Setup unbound-control certificates
+  ansible.builtin.command: unbound-control-setup -d "{{ unbound_directory }}"
+  changed_when: true
+  when:
+    - unbound_control_enable == 'yes'
+    - not (_unbound_server_key.stat.exists | default(false))
+
+- name: Include auto trust anchor configuration
+  ansible.builtin.include_tasks: root_anchor.yml
+  when: unbound_auto_trust_anchor_file | default(false) | bool
+
+- name: Include DNS-over-TLS configuration
+  ansible.builtin.include_tasks: dot.yml
+  when: unbound_dot_server | default(false) | bool
+
+- name: Include AppArmor hardening
+  ansible.builtin.include_tasks: apparmor.yml
+  when:
+    - unbound_apparmor_enabled | bool
+    - ansible_facts.os_family == 'Debian'
+
+- name: Include SELinux hardening
+  ansible.builtin.include_tasks: selinux.yml
+  when:
+    - unbound_selinux_enabled | bool
+    - ansible_facts.os_family in ['RedHat', 'Fedora']
+
+- name: Validate unbound configuration
+  ansible.builtin.command: unbound-checkconf "{{ unbound_conf_path }}"
+  changed_when: false
+
+- name: Enable and start Unbound
+  ansible.builtin.service:
+    name: "{{ unbound_service_name }}"
+    state: started
+    enabled: true
+  when: unbound_enable_service | bool

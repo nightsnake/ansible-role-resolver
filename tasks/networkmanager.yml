@@ -1,0 +1,21 @@
+---
+- name: Check for NetworkManager
+  ansible.builtin.stat:
+    path: /etc/NetworkManager
+  register: _nm_dir
+
+- name: Configure NetworkManager DNS handling
+  ansible.builtin.template:
+    src: dns.conf.j2
+    dest: /etc/NetworkManager/conf.d/00-resolver.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart NetworkManager
+  when: _nm_dir.stat.exists | default(false) | bool
+
+- name: Remove dhclient resolvconf hook
+  ansible.builtin.file:
+    path: /etc/dhcp/dhclient-enter-hooks.d/resolvconf
+    state: absent
+  when: resolver_mode != 'systemd-resolved'

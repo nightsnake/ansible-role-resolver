@@ -1,21 +1,68 @@
 ---
+# =============================================================================
+# Resolver mode
+# =============================================================================
+# How DNS is configured on the target host:
+#
+#   unbound          - install and run Unbound, point resolv.conf at 127.0.0.1
+#                      and disable every other local resolver (default).
+#   systemd-resolved - install/enable systemd-resolved, point resolv.conf at
+#                      127.0.0.53 and disable the other local resolvers.
+#   static           - only write /etc/resolv.conf with the nameservers given
+#                      in `resolv_nameservers`; no local resolver is run.
+resolver_mode: "unbound"
 
+# =============================================================================
+# resolv.conf (used by the "static" mode; ignored by the other modes)
+# =============================================================================
+resolv_nameservers: []
+resolv_domain: ""
+resolv_search: []
+resolv_sortlist: []
+resolv_options: []
+
+# Local resolvers that conflict with this role's chosen mode. `systemd-resolved`
+# is added to the disable list automatically in every mode except
+# `systemd-resolved`.
+resolver_conflicting_services:
+  - dnsmasq
+  - avahi-daemon
+resolver_conflicting_packages:
+  - dnsmasq
+  - avahi-daemon
+  - openresolv
+  - resolvconf
+
+# =============================================================================
+# Unbound - general
+# =============================================================================
 unbound_conf_path: "/etc/unbound/unbound.conf"
 unbound_enable_service: true
 unbound_service_name: "unbound"
-unbound_apparmor_path: /etc/apparmor.d/local/usr.sbin.unbound
-unbound_root_hints_file: http://www.internic.net/domain/named.root
-### Server ###
-
-unbound_verbosity: 1
 unbound_username: "unbound"
 unbound_directory: "/etc/unbound"
 
+# AppArmor / SELinux hardening for Unbound (opt-in).
+unbound_apparmor_enabled: false
+unbound_selinux_enabled: false
+
+# AppArmor local include file for the unbound profile (Debian/Ubuntu).
+unbound_apparmor_path: /etc/apparmor.d/local/usr.sbin.unbound
+
+# Root hints. Only used when `unbound_root_hints` is set (optional on modern
+# Unbound, which ships the root hints compiled in).
+unbound_root_hints_file: "https://www.internic.net/domain/named.root"
+
+# Optional: write Unbound queries to a log file instead of syslog.
+# unbound_logfile: /var/log/unbound.log
+
+### Server ###
+unbound_verbosity: 1
 unbound_port: 53
 unbound_num_threads: 1
 unbound_interfaces:
   - 127.0.0.1
-  - ::1
+  - "::1"
 unbound_outgoing_interfaces: []
 unbound_do_ip4: "yes"
 unbound_do_ip6: "yes"
@@ -43,38 +90,15 @@ unbound_trust_anchors: []
 unbound_trusted_keys_files: []
 
 ### Remote Control ###
-
 unbound_control_enable: "no"
 unbound_control_interface: []
 
 ### Stub, forward zones and others ###
-
 unbound_stub_zones: []  # list of dicts
 unbound_forward_zones: []  # list of dicts
-unbound_views: []  # list of strings, as options can be multiples
+unbound_views: []  # list of strings
 
-# vim: set ts=2 sw=2:
-
-resolv_nameservers: ['127.0.0.1']
-resolv_domain: ""
-resolv_search: []
-resolv_sortlist: []
-resolv_options: []
-resolv_pkg_to_remove:
-  - dnsmasq
-  - avahi-daemon
-  - openresolv
-  - resolvconf
-resolv_pkg_to_disable:
-  - systemd-resolved
-  - dnsmasq
-  - avahi-daemon
-
-
-nm_dns_enable: "no"
-nm_dns_set: yes
-
-### DoT
+### DNS-over-TLS ###
 unbound_dot_server: false
 unbound_dot_port: 853
 unbound_dot_tls_cert: ""

@@ -162,7 +162,7 @@ outgoing-interface: {{ interface }}
     minimal-responses: {{ unbound_minimal_responses }}
 {% endif %}
 {% if unbound_deny_any is defined %}
-    mdeny-any: {{ unbound_deny_any }}
+    deny-any: {{ unbound_deny_any }}
 {% endif %}
 {% if unbound_disable_dnssec_lame_check is defined %}
     disable-dnssec-lame-check: {{ unbound_disable_dnssec_lame_check }}

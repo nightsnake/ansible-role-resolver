@@ -1,21 +1,10 @@
-#
-
-- name: Touch the log file
-  become: True
-  file:
+---
+- name: Create unbound log file
+  ansible.builtin.file:
     path: "{{ unbound_logfile }}"
     state: touch
-    mode: "u=rw,g=r,o=r"
-    owner: unbound
-    group: unbound
+    owner: "{{ unbound_username }}"
+    group: "{{ unbound_username }}"
+    mode: "0644"
     modification_time: preserve
     access_time: preserve
-
-- name: Add the apparmor permissions
-  become: True
-  ansible.builtin.lineinfile:
-    path: /etc/apparmor.d/local/usr.sbin.unbound
-    line: "/var/log/unbound.log rw,"
-    create: yes
-  notify: restart apparmor
-  when: ansible_virtualization_type != "lxc"  

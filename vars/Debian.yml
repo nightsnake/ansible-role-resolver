@@ -1,14 +1,16 @@
 ---
-
 unbound_packages:
   - unbound
 
-unbound_reloaded_state: "{{
-    'reloaded'
-    if unbound_control_enable == 'yes' and _unbound_status.rc|default(0) == 0
-    else 'restarted'
-  }}"
+unbound_reloaded_state: "{{ 'reloaded' if unbound_control_enable == 'yes' and _unbound_status.rc | default(0) == 0 else 'restarted' }}"
 
 unbound_include_directory: /etc/unbound/unbound.conf.d
-unbound_root_hints_dir: "/var/lib/unbound"
-# vim: set ts=2 sw=2:
+unbound_root_hints_dir: /var/lib/unbound
+
+# Installed when `unbound_apparmor_enabled` is true.
+unbound_apparmor_packages:
+  - apparmor
+  - apparmor-utils
+  - apparmor-profiles
+
+unbound_selinux_packages: []

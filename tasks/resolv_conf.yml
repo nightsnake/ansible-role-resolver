@@ -1,0 +1,38 @@
+---
+- name: Point resolv.conf at the local Unbound
+  ansible.builtin.set_fact:
+    resolv_nameservers:
+      - 127.0.0.1
+  when: resolver_mode == 'unbound'
+
+- name: Point resolv.conf at systemd-resolved
+  ansible.builtin.set_fact:
+    resolv_nameservers:
+      - 127.0.0.53
+  when: resolver_mode == 'systemd-resolved'
+
+- name: Validate nameservers for static mode
+  ansible.builtin.assert:
+    that:
+      - resolv_nameservers | length > 0
+    fail_msg: "resolver_mode 'static' requires resolv_nameservers to be set"
+  when: resolver_mode == 'static'
+
+- name: Check /etc/resolv.conf state
+  ansible.builtin.stat:
+    path: /etc/resolv.conf
+  register: _resolv_conf
+
+- name: Remove symlinked /etc/resolv.conf
+  ansible.builtin.file:
+    path: /etc/resolv.conf
+    state: absent
+  when: _resolv_conf.stat.islnk | default(false) | bool
+
+- name: Configure /etc/resolv.conf
+  ansible.builtin.template:
+    src: resolv.conf.j2
+    dest: /etc/resolv.conf
+    owner: root
+    group: root
+    mode: "0644"

@@ -1,12 +1,12 @@
-#{{ ansible_managed }}
+# {{ ansible_managed }}
 
 server:
 {% if unbound_trust_anchor_signaling is defined %}
     trust-anchor-signaling: {{ unbound_trust_anchor_signaling }}
-{% endif %}    
-{% if unbound_auto_trust_anchor_file is defined %}
+{% endif %}
+{% if unbound_root_key_sentinel is defined %}
     root-key-sentinel: {{ unbound_root_key_sentinel }}
-{% endif %}    
+{% endif %}
 {% if unbound_trust_anchor_file is defined %}
     trust-anchor-file: {{ unbound_trust_anchor_file }}
 {% endif %}

@@ -1,12 +1,59 @@
-- name: "Add ABI AppArmor"
+---
+# AppArmor hardening for Unbound. Only runs on Debian-based systems when
+# `unbound_apparmor_enabled` is true. The required packages are installed
+# here if they are missing.
+- name: Install AppArmor packages
+  ansible.builtin.package:
+    name: "{{ unbound_apparmor_packages }}"
+    state: present
+
+- name: Record that AppArmor is available
+  ansible.builtin.set_fact:
+    unbound_apparmor_available: true
+
+# Ubuntu ships an unbound profile that relies on the abi/4.0 feature set.
+- name: Add ABI line to unbound AppArmor profile
   ansible.builtin.lineinfile:
     path: /etc/apparmor.d/usr.sbin.unbound
     regexp: '^abi <abi/4\.0>,$'
     line: 'abi <abi/4.0>,'
     insertafter: '^#include <tunables/global>$'
+    mode: "0644"
     validate: 'apparmor_parser -d %s'
-  when: ansible_facts['os_family'] == 'Debian'
+  notify: Restart AppArmor
+  when:
+    - ansible_facts.distribution == 'Ubuntu'
+    - not (_resolver_is_container | default(false) | bool)
 
-- name: "Apply AppArmor config"
-  ansible.builtin.command: apparmor_parser -r /etc/apparmor.d/usr.sbin.unbound
-  changed_when: false
+- name: Allow unbound to write its log file
+  ansible.builtin.lineinfile:
+    path: "{{ unbound_apparmor_path }}"
+    line: "{{ unbound_logfile }} rw,"
+    create: true
+    mode: "0644"
+  notify: Restart AppArmor
+  when:
+    - unbound_logfile is defined
+    - not (_resolver_is_container | default(false) | bool)
+
+- name: Allow unbound to read the DoT private key
+  ansible.builtin.lineinfile:
+    path: "{{ unbound_apparmor_path }}"
+    line: "{{ unbound_dot_tls_key }} r,"
+    create: true
+    mode: "0644"
+  notify: Restart AppArmor
+  when:
+    - unbound_dot_server | bool
+    - not (_resolver_is_container | default(false) | bool)
+
+- name: Allow unbound to read the DoT certificate
+  ansible.builtin.lineinfile:
+    path: "{{ unbound_apparmor_path }}"
+    line: "{{ unbound_dot_tls_cert }} r,"
+    create: true
+    mode: "0644"
+  notify: Restart AppArmor
+  when:
+    - unbound_dot_server | bool
+    - not (_resolver_is_container | default(false) | bool)

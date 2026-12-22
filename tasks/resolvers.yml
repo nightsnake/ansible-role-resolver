@@ -1,0 +1,30 @@
+---
+- name: Determine which services to disable
+  ansible.builtin.set_fact:
+    _services_to_disable: "{{ resolver_conflicting_services + (['systemd-resolved'] if resolver_mode != 'systemd-resolved' else []) }}"
+
+- name: Stop and disable conflicting local resolvers
+  ansible.builtin.service:
+    name: "{{ item }}"
+    state: stopped
+    enabled: false
+  loop: "{{ _services_to_disable }}"
+  failed_when: false
+
+- name: Remove conflicting resolver packages
+  ansible.builtin.package:
+    name: "{{ resolver_conflicting_packages }}"
+    state: absent
+
+- name: Install systemd-resolved
+  ansible.builtin.package:
+    name: systemd-resolved
+    state: present
+  when: resolver_mode == 'systemd-resolved'
+
+- name: Enable and start systemd-resolved
+  ansible.builtin.service:
+    name: systemd-resolved
+    state: started
+    enabled: true
+  when: resolver_mode == 'systemd-resolved'

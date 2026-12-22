@@ -1,0 +1,46 @@
+---
+# SELinux hardening for Unbound. Only runs on RHEL-based systems when
+# `unbound_selinux_enabled` is true. The management tools are installed here
+# if they are missing.
+- name: Install SELinux management tools
+  ansible.builtin.package:
+    name: "{{ unbound_selinux_packages }}"
+    state: present
+
+- name: Allow unbound to read DNSSEC keys
+  ansible.builtin.command: setsebool -P unbound_read_dnssec_key on
+  changed_when: false
+  when: ansible_facts.selinux.status in ['enabled', 'permissive']
+
+- name: Gather current SELinux port labels
+  ansible.builtin.command: semanage port -l
+  register: _selinux_ports
+  changed_when: false
+  when:
+    - unbound_dot_server | bool
+    - ansible_facts.selinux.status in ['enabled', 'permissive']
+
+- name: Label DoT port for unbound
+  ansible.builtin.command: semanage port -a -t dns_port_t -p tcp {{ unbound_dot_port }}
+  changed_when: true
+  when:
+    - unbound_dot_server | bool
+    - ansible_facts.selinux.status in ['enabled', 'permissive']
+    - unbound_dot_port | string not in (_selinux_ports.stdout | default(''))
+
+- name: Restore SELinux context on log file
+  ansible.builtin.command: restorecon -v "{{ unbound_logfile }}"
+  changed_when: false
+  when:
+    - unbound_logfile is defined
+    - ansible_facts.selinux.status in ['enabled', 'permissive']
+
+- name: Restore SELinux context on DoT key and certificate
+  ansible.builtin.command: restorecon -v "{{ item }}"
+  loop:
+    - "{{ unbound_dot_tls_key }}"
+    - "{{ unbound_dot_tls_cert }}"
+  changed_when: false
+  when:
+    - unbound_dot_server | bool
+    - ansible_facts.selinux.status in ['enabled', 'permissive']

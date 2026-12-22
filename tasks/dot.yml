@@ -1,26 +1,9 @@
-- name: "Configure DoT"
-  template:
-    src: "dot.conf.j2"
-    dest: "/etc/unbound/unbound.conf.d/dot.conf"
+---
+- name: Configure DNS-over-TLS
+  ansible.builtin.template:
+    src: dot.conf.j2
+    dest: "{{ unbound_include_directory }}/dot.conf"
+    owner: root
+    group: root
     mode: "0644"
-  become: True
-
-- name: Add the apparmor permissions
-  become: True
-  ansible.builtin.lineinfile:
-    path: /etc/apparmor.d/local/usr.sbin.unbound
-    line: "{{ unbound_dot_tls_key }} r,"
-    create: yes
-  
-  notify: restart apparmor
-  when: ansible_virtualization_type != "lxc"  
-
-- name: Add the apparmor permissions
-  become: True
-  ansible.builtin.lineinfile:
-    path: /etc/apparmor.d/local/usr.sbin.unbound
-    line: "{{ unbound_dot_tls_cert }} r,"
-    create: yes
-  
-  notify: restart apparmor
-  when: ansible_virtualization_type != "lxc"    
+  notify: Restart unbound

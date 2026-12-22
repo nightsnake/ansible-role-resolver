@@ -1,9 +1,13 @@
 ---
-
 unbound_packages:
-  - "unbound"
+  - unbound
 
-unbound_reloaded_state: "reloaded"
+# Reload if remote control is enabled and Unbound is already answering,
+# otherwise do a full restart (e.g. on first install).
+unbound_reloaded_state: "{{ 'reloaded' if unbound_control_enable == 'yes' and _unbound_status.rc | default(0) == 0 else 'restarted' }}"
+
 unbound_include_directory: /etc/unbound/unbound.conf.d
-unbound_root_hints_dir: "/var/lib/unbound"
-# vim: set ts=2 sw=2:
+unbound_root_hints_dir: /var/lib/unbound
+
+unbound_apparmor_packages: []
+unbound_selinux_packages: []

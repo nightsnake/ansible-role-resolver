@@ -1,11 +1,18 @@
 ---
-
 unbound_packages:
   - unbound
 
-unbound_trust_anchor_file: "trusted-key.key"
-unbound_reloaded_state: "reloaded"
+unbound_reloaded_state: "{{ 'reloaded' if unbound_control_enable == 'yes' and _unbound_status.rc | default(0) == 0 else 'restarted' }}"
 
 unbound_include_directory: /etc/unbound/conf.d
 unbound_root_hints_dir: "{{ unbound_directory }}"
-# vim: set ts=2 sw=2:
+
+unbound_apparmor_packages: []
+
+# Installed when `unbound_selinux_enabled` is true.
+unbound_selinux_packages:
+  - policycoreutils
+  - policycoreutils-python-utils
+  - python3-libselinux
+  - libselinux-utils
+  - setroubleshoot-server
