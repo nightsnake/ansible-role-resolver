@@ -1,0 +1,5 @@
+.ansible/
+__pycache__/
+*.pyc
+.molecule/
+.pytest_cache/
