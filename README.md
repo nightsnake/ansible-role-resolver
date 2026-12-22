@@ -197,6 +197,22 @@ port and restores file contexts.
 * AppArmor/SELinux hardening is **off by default** and is only applied when the
   corresponding flag is enabled and the OS family matches.
 
+### Configuration verification
+
+Every Unbound config change is validated with `unbound-checkconf` before it can
+affect the running resolver:
+
+* `unbound.conf` is validated **before it is written** (`validate:` on the
+  template task), so a syntax error in the main file never lands on disk.
+* After all configuration is rendered (including the `conf.d` snippets), a final
+  `unbound-checkconf` validates the complete configuration.
+* The restart/reload handler is only flushed **after** that final validation
+  succeeds.
+
+If the configuration is invalid, the play fails with the `unbound-checkconf`
+error and the **running resolver is left untouched** — it is neither restarted
+nor reloaded with a broken configuration.
+
 ## Testing (molecule)
 
 Three [molecule](https://ansible.readthedocs.io/projects/molecule/) scenarios are

@@ -49,6 +49,10 @@
     owner: root
     group: root
     mode: "0644"
+    # Validate the rendered config before it is written: on failure the task
+    # fails, the file on disk is left untouched and the restart handler is not
+    # notified, so the running resolver is never fed an invalid config.
+    validate: "unbound-checkconf %s"
   notify: Restart unbound
 
 - name: Check for unbound server key
@@ -84,9 +88,16 @@
     - unbound_selinux_enabled | bool
     - ansible_facts.os_family in ['RedHat', 'Fedora']
 
-- name: Validate unbound configuration
+- name: Validate complete unbound configuration
   ansible.builtin.command: unbound-checkconf "{{ unbound_conf_path }}"
   changed_when: false
+  # This is the final gate over the *whole* config (unbound.conf plus every
+  # conf.d snippet). On a non-zero exit the play fails here and — because
+  # handlers are flushed below, after validation — the running Unbound is never
+  # restarted/reloaded with a broken configuration.
+
+- name: Apply configuration to the running resolver
+  ansible.builtin.meta: flush_handlers
 
 - name: Enable and start Unbound
   ansible.builtin.service:

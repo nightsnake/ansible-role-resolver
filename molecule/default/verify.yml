@@ -21,3 +21,14 @@
       ansible.builtin.assert:
         that:
           - "'nameserver 127.0.0.1' in (_resolv.content | b64decode)"
+
+    - name: Validate the rendered configuration
+      ansible.builtin.command: unbound-checkconf /etc/unbound/unbound.conf
+      changed_when: false
+      register: _checkconf
+
+    - name: Assert unbound-checkconf reports no errors
+      ansible.builtin.assert:
+        that:
+          - _checkconf.rc == 0
+        fail_msg: "unbound-checkconf rejected the configuration: {{ _checkconf.stderr }}"
