@@ -341,7 +341,7 @@ outgoing-interface: {{ interface }}
 {% endfor %}
 
 
-{% if unbound_tls_cert_bundle is defined and unbound_tls_cert_bundle %}
+{% if unbound_tls_cert_bundle is defined and unbound_tls_cert_bundle and (_unbound_tls_cert_bundle.stat.exists | default(false)) %}
     tls-cert-bundle: {{ unbound_tls_cert_bundle }}
 {% endif %}
 {% if unbound_val_override_date is defined %}

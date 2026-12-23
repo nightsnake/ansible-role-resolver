@@ -83,8 +83,26 @@ port and restores file contexts.
 | ------------------------- | ---------------------------------- | -------------------------------------------- |
 | `unbound_logfile`         | *unset*                            | Optional path to write Unbound queries to.   |
 | `unbound_root_hints`      | *unset*                            | Optional root-hints file name (downloads `named.root`). |
+| `unbound_tls_cert_bundle` | *(per-OS)*                         | CA bundle used for TLS (DoT). Defaults to `/etc/ssl/certs/ca-certificates.crt` on Debian/Ubuntu and `/etc/pki/tls/certs/ca-bundle.crt` on RHEL/Rocky/AlmaLinux. |
 | `resolver_conflicting_services` | `[dnsmasq, avahi-daemon]`     | Services stopped/disabled in every mode.     |
 | `resolver_conflicting_packages` | `[dnsmasq, avahi-daemon, openresolv, resolvconf]` | Packages removed in every mode. |
+
+#### TLS cert bundle handling
+
+Unbound loads `tls-cert-bundle` eagerly at startup and **fails hard** if the
+referenced file does not exist (`could not setup connect dot sslctx`), and
+`unbound-checkconf` does not catch this. The role therefore:
+
+* provides a correct per-OS default for `unbound_tls_cert_bundle`;
+* checks that the file actually exists before rendering the config;
+* if the configured path is missing, prints a warning and **omits the
+  `tls-cert-bundle` directive** so the running resolver keeps working (Unbound
+  falls back to its built-in CA bundle) instead of crashing.
+
+This means a wrong path — for example the Debian
+`/etc/ssl/certs/ca-certificates.crt` on a RHEL/Rocky/AlmaLinux host — no longer
+breaks the resolver. Set `unbound_tls_cert_bundle` explicitly only if you use a
+custom CA bundle.
 
 ## Example playbooks
 

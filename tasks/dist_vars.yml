@@ -15,5 +15,6 @@
     unbound_reloaded_state: "{{ hostvars[inventory_hostname]['unbound_reloaded_state'] | default(_os_specific.unbound_reloaded_state) }}"
     unbound_include_directory: "{{ hostvars[inventory_hostname]['unbound_include_directory'] | default(_os_specific.unbound_include_directory) }}"
     unbound_root_hints_dir: "{{ hostvars[inventory_hostname]['unbound_root_hints_dir'] | default(_os_specific.unbound_root_hints_dir) }}"
+    unbound_tls_cert_bundle: "{{ hostvars[inventory_hostname]['unbound_tls_cert_bundle'] | default(_os_specific.unbound_tls_cert_bundle) }}"
     unbound_apparmor_packages: "{{ hostvars[inventory_hostname]['unbound_apparmor_packages'] | default(_os_specific.unbound_apparmor_packages) }}"
     unbound_selinux_packages: "{{ hostvars[inventory_hostname]['unbound_selinux_packages'] | default(_os_specific.unbound_selinux_packages) }}"

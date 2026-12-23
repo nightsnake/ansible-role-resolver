@@ -8,6 +8,9 @@ unbound_reloaded_state: "{{ 'reloaded' if unbound_control_enable == 'yes' and _u
 unbound_include_directory: /etc/unbound/unbound.conf.d
 unbound_root_hints_dir: /var/lib/unbound
 
+# CA bundle used for TLS (DoT). Debian/Ubuntu ship it under /etc/ssl/certs.
+unbound_tls_cert_bundle: /etc/ssl/certs/ca-certificates.crt
+
 # Installed when `unbound_apparmor_enabled` is true.
 unbound_apparmor_packages:
   - apparmor

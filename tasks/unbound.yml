@@ -42,6 +42,26 @@
   ansible.builtin.include_tasks: log.yml
   when: unbound_logfile is defined
 
+# Unbound loads `tls-cert-bundle` eagerly at startup and fails hard if the file
+# does not exist, yet `unbound-checkconf` does not verify it. Check the file
+# here and only emit the directive when it actually exists, so a wrong path
+# (e.g. the Debian CA bundle on a RHEL host) cannot crash the running resolver.
+- name: Check TLS cert bundle exists
+  ansible.builtin.stat:
+    path: "{{ unbound_tls_cert_bundle }}"
+  register: _unbound_tls_cert_bundle
+  when: unbound_tls_cert_bundle | default('') | length > 0
+
+- name: Warn about missing TLS cert bundle
+  ansible.builtin.debug:
+    msg: >-
+      unbound_tls_cert_bundle is set to '{{ unbound_tls_cert_bundle }}', which
+      does not exist on {{ ansible_facts.distribution }}. The tls-cert-bundle
+      directive will be omitted, so Unbound uses its built-in CA bundle.
+  when:
+    - unbound_tls_cert_bundle | default('') | length > 0
+    - not (_unbound_tls_cert_bundle.stat.exists | default(false))
+
 - name: Configure unbound.conf
   ansible.builtin.template:
     src: unbound.conf.j2

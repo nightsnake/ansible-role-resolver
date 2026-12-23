@@ -7,6 +7,9 @@ unbound_reloaded_state: "{{ 'reloaded' if unbound_control_enable == 'yes' and _u
 unbound_include_directory: /etc/unbound/conf.d
 unbound_root_hints_dir: "{{ unbound_directory }}"
 
+# CA bundle used for TLS (DoT). RHEL/Rocky/AlmaLinux ship it under /etc/pki.
+unbound_tls_cert_bundle: /etc/pki/tls/certs/ca-bundle.crt
+
 unbound_apparmor_packages: []
 
 # Installed when `unbound_selinux_enabled` is true.

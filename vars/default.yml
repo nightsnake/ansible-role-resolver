@@ -9,5 +9,8 @@ unbound_reloaded_state: "{{ 'reloaded' if unbound_control_enable == 'yes' and _u
 unbound_include_directory: /etc/unbound/unbound.conf.d
 unbound_root_hints_dir: /var/lib/unbound
 
+# CA bundle used for TLS (DoT).
+unbound_tls_cert_bundle: /etc/ssl/certs/ca-certificates.crt
+
 unbound_apparmor_packages: []
 unbound_selinux_packages: []
