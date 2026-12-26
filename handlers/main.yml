@@ -15,4 +15,12 @@
   ansible.builtin.service:
     name: NetworkManager
     state: restarted
-  when: "'NetworkManager.service' in ansible_facts.services"
+  # service_facts lists NetworkManager.service with state=stopped / status
+  # 'not-found' or 'masked' even when NetworkManager is not installed or is
+  # masked, so a plain "unit is present" check is not enough — restarting such
+  # a unit fails with "Could not find the requested service". Only restart when
+  # NetworkManager is actually running (i.e. there is an active process to
+  # reconfigure).
+  when:
+    - "'NetworkManager.service' in ansible_facts.services"
+    - ansible_facts.services['NetworkManager.service'].state == 'running'
