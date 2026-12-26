@@ -4,6 +4,15 @@
     path: /etc/NetworkManager
   register: _nm_dir
 
+- name: Ensure NetworkManager conf.d directory exists
+  ansible.builtin.file:
+    path: /etc/NetworkManager/conf.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  when: _nm_dir.stat.exists | default(false) | bool
+
 - name: Configure NetworkManager DNS handling
   ansible.builtin.template:
     src: dns.conf.j2
